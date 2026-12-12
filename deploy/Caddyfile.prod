@@ -193,6 +193,24 @@ smart-docs.3m4.net {
 	reverse_proxy smart-docs-api-1:8000
 }
 
+# health-log (private single-user app): /opt/health-log, compose project
+# `health-log`. One FastAPI container; data is encrypted at rest and every page
+# sits behind the app's own passphrase login, so nothing here is public.
+salud.3m4.net {
+	import blocklist
+	encode gzip
+	header {
+		X-Robots-Tag "noindex, nofollow"
+		Referrer-Policy "no-referrer"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+	}
+	request_body {
+		max_size 15MB
+	}
+	reverse_proxy health-log-app-1:8090
+}
+
 # accounts (identity / SSO for every 3m4 app): /opt/accounts, compose project
 # `accounts`. The JWKS and the avatars are fetched by every relying app;
 # /session.js is embedded by the static sites, so it is served cacheable and
